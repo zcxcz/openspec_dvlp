@@ -1,0 +1,7 @@
+{
+  "image_path": "sample.pgm",
+  "width": 10,
+  "height": 10,
+  "channels": 1,
+  "format": "pgm"
+}
