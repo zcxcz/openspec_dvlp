@@ -1,0 +1,7 @@
+{
+  "image_path": "test_filter3x3_c2c.pgm",
+  "width": 10,
+  "height": 10,
+  "channels": 1,
+  "format": "pgm"
+}

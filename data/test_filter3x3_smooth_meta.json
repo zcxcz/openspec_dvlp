@@ -1,0 +1,7 @@
+{
+  "image_path": "test_filter3x3_smooth.pgm",
+  "width": 5,
+  "height": 5,
+  "channels": 1,
+  "format": "pgm"
+}

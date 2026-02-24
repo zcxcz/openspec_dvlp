@@ -1,0 +1,101 @@
+# 忽略Python编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 忽略C/C++编译文件
+*.o
+*.obj
+*.exe
+*.out
+*.app
+*.i
+*.s
+*.ko
+*.elf
+*.dSYM/
+
+# HLS编译输出文件
+*.log
+*.jou
+*.str
+*.dat
+*.dir
+*.wdb
+*.wcfg
+*.pb
+solution/
+solution1/
+project/
+implement/
+
+# 测试输出文件
+data/out/*.pgm
+data/out/*.txt
+*.tmp
+*.temp
+/tmp/
+
+# IDE配置文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 临时备份文件
+*.bak
+*.backup
+*.old
+
+# 编译生成的可执行文件
+tb_crop_enhanced
+tb_crop_standalone
+*.o
+
+# 缓存文件
+.cache/
+.pytest_cache/
+
+# 日志文件
+*.log
+logs/
+
+# 环境文件
+.env
+.venv
+venv/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
