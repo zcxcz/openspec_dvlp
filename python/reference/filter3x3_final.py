@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""
+3x3滤波器Python参考模型 - 完全修复版本
+完全匹配HLS实现的流式处理逻辑
+"""
+
+import numpy as np
+from typing import Dict, Optional
+import json
+from pathlib import Path
+
+class Filter3x3Config:
+    """3x3滤波器配置类"""
+    
+    def __init__(self):
+        # 默认配置：恒等滤波器
+        self.coeff = np.array([
+            [0, 0, 0],
+            [0, 1, 0], 
+            [0, 0, 0]
+        ], dtype=np.int32)
+        
+        self.div_shift = 0
+        self.rounding = 0
+        self.clip_enable = True
+        self.clip_min = 0
+        self.clip_max = 255
+        self.in_width = 640
+        self.in_height = 480
+    
+    def load_from_json(self, json_path: str):
+        """从JSON文件加载配置"""
+        with open(json_path, 'r') as f:
+            config = json.load(f)
+        
+        registers = config['registers']
+        
+        # 加载滤波器系数
+        self.coeff = np.array([
+            [registers['filter_coeff_00']['value'], registers['filter_coeff_01']['value'], registers['filter_coeff_02']['value']],
+            [registers['filter_coeff_10']['value'], registers['filter_coeff_11']['value'], registers['filter_coeff_12']['value']],
+            [registers['filter_coeff_20']['value'], registers['filter_coeff_21']['value'], registers['filter_coeff_22']['value']]
+        ], dtype=np.int32)
+        
+        # 加载处理参数
+        self.div_shift = registers['filter_div_shift']['value']
+        self.rounding = registers['filter_rounding']['value']
+        self.clip_enable = bool(registers['clip_enable']['value'])
+        self.clip_min = registers['clip_min']['value']
+        self.clip_max = registers['clip_max']['value']
+        self.in_width = registers['in_width']['value']
+        self.in_height = registers['in_height']['value']
+
+class Filter3x3Processor:
+    """3x3滤波器处理器 - 完全匹配HLS实现"""
+    
+    def __init__(self, config: Filter3x3Config):
+        self.config = config
+    
+    def apply_filter3x3(self, image: np.ndarray) -> np.ndarray:
+        """应用3x3滤波器 - 完全匹配HLS流式处理"""
+        h, w = image.shape
+        output = np.zeros_like(image)
+        
+        # 行缓冲 - 完全匹配HLS实现
+        line_buffer = [np.zeros(w, dtype=image.dtype), np.zeros(w, dtype=image.dtype)]
+        
+        # 3x3窗口寄存器
+        window = np.zeros((3, 3), dtype=image.dtype)
+        
+        # 遍历每个像素 - 完全匹配HLS的流式处理
+        for row in range(h):
+            for col in range(w):
+                current_pixel = image[row, col]
+                
+                # 更新窗口 - 完全匹配HLS实现
+                # 移位窗口中的像素
+                for i in range(3):
+                    for j in range(2):
+                        window[i, j] = window[i, j+1]
+                
+                # 更新窗口最后一列 - 完全匹配HLS实现
+                if row == 0:
+                    # 第一行：使用当前像素填充
+                    window[0, 2] = current_pixel
+                    window[1, 2] = current_pixel
+                    window[2, 2] = current_pixel
+                elif row == 1:
+                    # 第二行
+                    window[0, 2] = line_buffer[0][col]  # 第一行的像素
+                    window[1, 2] = current_pixel      # 当前像素
+                    window[2, 2] = current_pixel      # 复制当前像素
+                else:
+                    # 正常情况
+                    window[0, 2] = line_buffer[0][col]  # row-2
+                    window[1, 2] = line_buffer[1][col]  # row-1
+                    window[2, 2] = current_pixel        # 当前row
+                
+                # 更新行缓冲 - 完全匹配HLS实现
+                if row > 0:
+                    line_buffer[0][col] = line_buffer[1][col]
+                    line_buffer[1][col] = current_pixel
+                else:
+                    line_buffer[0][col] = current_pixel
+                    line_buffer[1][col] = current_pixel
+                
+                # 边界处理：duplicating模式 - 完全匹配HLS实现
+                extended_window = self.duplicate_boundary_streaming(window, col, row, w, h)
+                
+                # 计算卷积 - 完全匹配HLS实现
+                accum = 0
+                for i in range(3):
+                    for j in range(3):
+                        accum += extended_window[i, j] * self.config.coeff[i, j]
+                
+                # 归一化和舍入 - 完全匹配HLS实现
+                if self.config.div_shift > 0:
+                    accum = (accum + self.config.rounding) >> self.config.div_shift
+                else:
+                    accum = accum + self.config.rounding
+                
+                # 裁剪 - 完全匹配HLS实现
+                if self.config.clip_enable:
+                    if accum < self.config.clip_min:
+                        accum = self.config.clip_min
+                    elif accum > self.config.clip_max:
+                        accum = self.config.clip_max
+                
+                output[row, col] = np.clip(accum, 0, 255).astype(np.uint8)
+        
+        return output
+    
+    def duplicate_boundary_streaming(self, window: np.ndarray, x: int, y: int, width: int, height: int) -> np.ndarray:
+        """流式版本的边界处理 - 完全匹配HLS实现"""
+        extended_window = window.copy()
+        
+        # 处理边界 - 完全匹配HLS实现
+        if x == 0:
+            # 左边界：复制第0列
+            extended_window[:, 0] = extended_window[:, 1]
+        elif x == width - 1:
+            # 右边界：复制最后1列
+            extended_window[:, 2] = extended_window[:, 1]
+            
+        if y == 0:
+            # 上边界：复制第0行
+            extended_window[0, :] = extended_window[1, :]
+        elif y == height - 1:
+            # 下边界：复制最后1行
+            extended_window[2, :] = extended_window[1, :]
+        
+        return extended_window
+
+def create_preset_filters() -> Dict[str, Filter3x3Config]:
+    """创建预设滤波器配置"""
+    filters = {}
+    
+    # 1. 恒等滤波器
+    identity = Filter3x3Config()
+    filters['identity'] = identity
+    
+    # 2. 平滑滤波器 (Box Filter)
+    smooth = Filter3x3Config()
+    smooth.coeff = np.array([
+        [1, 1, 1],
+        [1, 1, 1],
+        [1, 1, 1]
+    ], dtype=np.int32)
+    smooth.div_shift = 3  # 1/8
+    smooth.rounding = 4
+    filters['smooth'] = smooth
+    
+    # 3. 高斯平滑滤波器
+    gaussian = Filter3x3Config()
+    gaussian.coeff = np.array([
+        [1, 2, 1],
+        [2, 4, 2],
+        [1, 2, 1]
+    ], dtype=np.int32)
+    gaussian.div_shift = 4  # 1/16
+    gaussian.rounding = 8
+    filters['gaussian'] = gaussian
+    
+    # 4. 锐化滤波器
+    sharpen = Filter3x3Config()
+    sharpen.coeff = np.array([
+        [ 0, -1,  0],
+        [-1,  5, -1],
+        [ 0, -1,  0]
+    ], dtype=np.int32)
+    sharpen.div_shift = 0
+    sharpen.rounding = 0
+    filters['sharpen'] = sharpen
+    
+    # 5. 边缘检测 (Sobel X方向)
+    sobel_x = Filter3x3Config()
+    sobel_x.coeff = np.array([
+        [-1, 0, 1],
+        [-2, 0, 2],
+        [-1, 0, 1]
+    ], dtype=np.int32)
+    sobel_x.div_shift = 0
+    sobel_x.rounding = 0
+    sobel_x.clip_enable = False  # 允许负值输出
+    filters['sobel_x'] = sobel_x
+    
+    # 6. 边缘检测 (Sobel Y方向)
+    sobel_y = Filter3x3Config()
+    sobel_y.coeff = np.array([
+        [-1, -2, -1],
+        [ 0,  0,  0],
+        [ 1,  2,  1]
+    ], dtype=np.int32)
+    sobel_y.div_shift = 0
+    sobel_y.rounding = 0
+    sobel_y.clip_enable = False
+    filters['sobel_y'] = sobel_y
+    
+    # 7. 拉普拉斯边缘检测
+    laplacian = Filter3x3Config()
+    laplacian.coeff = np.array([
+        [ 0, -1,  0],
+        [-1,  4, -1],
+        [ 0, -1,  0]
+    ], dtype=np.int32)
+    laplacian.div_shift = 0
+    laplacian.rounding = 0
+    laplacian.clip_enable = False
+    filters['laplacian'] = laplacian
+    
+    return filters
+
+# 测试函数
+def test_filter3x3():
+    """测试3x3滤波器"""
+    print("=== 3x3滤波器测试 ===")
+    
+    # 创建测试图像
+    test_image = np.array([
+        [100, 100, 100, 100, 100],
+        [100, 200, 200, 200, 100],
+        [100, 200, 200, 200, 100],
+        [100, 200, 200, 200, 100],
+        [100, 100, 100, 100, 100]
+    ], dtype=np.uint8)
+    
+    print("原始图像:")
+    print(test_image)
+    print()
+    
+    # 测试预设滤波器
+    filters = create_preset_filters()
+    
+    for name, config in filters.items():
+        if name in ['identity', 'smooth', 'gaussian', 'sharpen']:  # 只测试部分滤波器
+            processor = Filter3x3Processor(config)
+            result = processor.apply_filter3x3(test_image)
+            
+            print(f"{name}滤波器结果:")
+            print(result)
+            print(f"系数:\n{config.coeff}")
+            print(f"div_shift: {config.div_shift}, rounding: {config.rounding}")
+            print()
+
+if __name__ == '__main__':
+    test_filter3x3()

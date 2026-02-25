@@ -1,0 +1,57 @@
+{
+  "registers": {
+    "in_width": {
+      "value": 10,
+      "min": 1,
+      "max": 16383,
+      "bits": 14,
+      "random_enable": false,
+      "description": "Input image width in pixels"
+    },
+    "in_height": {
+      "value": 10,
+      "min": 1,
+      "max": 16383,
+      "bits": 14,
+      "random_enable": false,
+      "description": "Input image height in pixels"
+    },
+    "x": {
+      "value": 13452,
+      "min": 0,
+      "max": 16383,
+      "bits": 14,
+      "random_enable": true,
+      "description": "Crop start X coordinate"
+    },
+    "y": {
+      "value": 7846,
+      "min": 0,
+      "max": 16383,
+      "bits": 14,
+      "random_enable": true,
+      "description": "Crop start Y coordinate"
+    },
+    "w": {
+      "value": 3816,
+      "min": 1,
+      "max": 16383,
+      "bits": 14,
+      "random_enable": true,
+      "description": "Crop width in pixels"
+    },
+    "h": {
+      "value": 2206,
+      "min": 1,
+      "max": 16383,
+      "bits": 14,
+      "random_enable": true,
+      "description": "Crop height in pixels"
+    }
+  },
+  "metadata": {
+    "version": "1.0",
+    "module": "isp_crop",
+    "description": "Image crop module register configuration"
+  }
+}

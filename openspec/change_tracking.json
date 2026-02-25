@@ -1,0 +1,28 @@
+{
+  "last_check": "2026-02-21T17:11:48.064229",
+  "file_hashes": {
+    "data/image_meta.json": "fa1f1fe39ce53031272c41fb09edf7e1",
+    "data/crop_config_enhanced.json": "e4c1e4e1158c1372a6f5dbe2197b5460",
+    "data/crop_config_randomized.json": "150d7fbfbda919d24153e390dbce0b64",
+    "data/crop_config.json": "ac82b7bb6b15ade0b16dd3120e00d03c",
+    "data/crop_config_test_random.json": "16f10698186664c5b9666ad7b74ad969",
+    "data/crop_config_test.json": "1fb2362b9faa66d5ade447ba6a689485",
+    "python/tools/validate_registers_enhanced.py": "499fa1c6bfa26866251b95451d927d14",
+    "python/tools/run_crop_enhanced.py": "a979d483e665faea684ef62145938ef4",
+    "python/tools/validate_config.py": "1eb9adefdfb6c18f9306501c5a916062",
+    "python/tools/run_enhanced_test.py": "e0f377b449698ebcbc9aa1a265507cf9",
+    "python/tools/run_c2c_test.py": "3d1d9abec6fac7fbf49e4fac8bb2588b",
+    "python/tools/c2c_compare.py": "8441eb7fc2b5e82ef64fe491cecf81c9",
+    "python/tools/run_crop.py": "d4470bb443be91b891996f8562fc863d",
+    "python/tools/validate_registers.py": "3b5906a3f488ceeefb6f4e2fb43763d3",
+    "src/hls/tb/tb_crop_standalone.cpp": "091aced6e38bb258c57b36d8ee8ba3dd",
+    "src/hls/tb/tb_crop.cpp": "c2dc6e4b3f677d4c1d1b4d5f57d9bb8c",
+    "src/hls/tb/tb_crop_enhanced.cpp": "677325bd16f71aed7805e741cc32ecfe",
+    "src/hls/isp_crop.cpp": "eca87db8a506ab0f057eef82a397ed7b",
+    "openspec/changes/hls-isp-demo-c2c/proposal.md": "ec2f8717499383f8ed56ca9c2856404e",
+    "openspec/changes/hls-isp-demo-c2c/design.md": "6a84998a9f4219dc2970df9bb1b77dbb",
+    "openspec/changes/hls-isp-demo-c2c/tasks.md": "bfe68fc23e75b24cf3b4a963ce080e5b",
+    "automated_openspec_check.sh": "e1e3d741734a2b7608c2d6b431993615",
+    "check_openspec_changes.sh": "920fd920dfa809ee24af7348a081d732"
+  }
+}

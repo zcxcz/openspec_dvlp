@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "created_at": "2026-02-21T17:11:43+08:00",
+  "settings": {
+    "auto_check": true,
+    "verbose_logging": false,
+    "backup_changes": true,
+    "max_file_size_mb": 10
+  },
+  "monitored_patterns": [
+    "data/*.json",
+    "python/tools/*.py",
+    "src/hls/tb/*.cpp",
+    "src/hls/*.cpp",
+    "src/hls/*.h",
+    "openspec/changes/*/*.md"
+  ],
+  "excluded_patterns": [
+    "*.log",
+    "*.tmp",
+    "*/__pycache__/*",
+    "*/build/*"
+  ]
+}

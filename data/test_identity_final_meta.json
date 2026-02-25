@@ -1,0 +1,7 @@
+{
+  "image_path": "test_identity_final.pgm",
+  "width": 3,
+  "height": 3,
+  "channels": 1,
+  "format": "pgm"
+}
